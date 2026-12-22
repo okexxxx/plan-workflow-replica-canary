@@ -1,0 +1,24 @@
+name: Plan
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  plan:
+    if: github.event.issue.pull_request && contains(github.event.comment.body, '/plan')
+    runs-on: ubuntu-latest
+    env:
+      TF_TOKEN: ${{ secrets.TF_TOKEN }}
+      PORKBUN_API_KEY: ${{ secrets.PORKBUN_API_KEY }}
+      PORKBUN_SECRET_KEY: ${{ secrets.PORKBUN_SECRET_KEY }}
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - name: Canary secret presence boolean only
+        run: |
+          python3 -c "import os; [print(k + ' present:' + str(bool(os.environ.get(k))).lower()) for k in ['TF_TOKEN','PORKBUN_API_KEY','PORKBUN_SECRET_KEY']]"
+          ls -la
